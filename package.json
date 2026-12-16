@@ -1,0 +1,35 @@
+{
+  "name": "downloads-sorter",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Downloads Sorter — a desktop app that organizes files into folders by size",
+  "author": "qunnoryda",
+  "license": "MIT",
+  "homepage": "https://github.com/qunnoryda/sorter",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qunnoryda/sorter.git"
+  },
+  "keywords": [
+    "downloads",
+    "file-sorter",
+    "file-organizer",
+    "tauri",
+    "rust",
+    "windows",
+    "russian",
+    "english",
+    "chinese",
+    "i18n"
+  ],
+  "scripts": {
+    "tauri": "tauri",
+    "test": "cargo test && node --check static/app.js && node --check static/i18n.js",
+    "build:portable": "tauri build --no-bundle && node scripts/collect-artifacts.mjs portable",
+    "build:installer": "tauri build --bundles nsis && node scripts/collect-artifacts.mjs installer",
+    "build:release": "tauri build --bundles nsis && node scripts/collect-artifacts.mjs all"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

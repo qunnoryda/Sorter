@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Tauri CLI
+        run: npm ci
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Rust and JavaScript checks
+        run: npm test
+
+      - name: Build installer and portable exe
+        run: npm run build:release
+
+      - name: Verify release assets
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem release -Filter 'DownloadsSorter-*.exe'
+          if ($files.Count -ne 2) { throw "Expected 2 executables, found $($files.Count)" }
+          Get-ChildItem release | Select-Object Name, Length
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          fail_on_unmatched_files: true
+          files: |
+            release/DownloadsSorter-Setup-*.exe
+            release/DownloadsSorter-Portable-*.exe
+            release/SHA256SUMS.txt

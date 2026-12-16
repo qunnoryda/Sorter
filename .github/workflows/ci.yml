@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Tauri CLI
+        run: npm ci
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Rust and JavaScript checks
+        run: npm test
+
+      - name: Build portable exe
+        run: npm run build:portable
+
+      - name: Upload portable exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: DownloadsSorter-windows-x64
+          path: release/DownloadsSorter-Portable-*.exe
+          if-no-files-found: error

@@ -1,0 +1,31 @@
+[package]
+name = "downloads-sorter"
+version = "1.1.0"
+description = "Downloads Sorter — a desktop app that organizes files into folders by size"
+authors = ["qunnoryda"]
+license = "MIT"
+repository = "https://github.com/qunnoryda/sorter"
+edition = "2021"
+rust-version = "1.77.2"
+
+[[bin]]
+name = "downloads-sorter"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+dirs = "7"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

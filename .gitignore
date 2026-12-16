@@ -1,0 +1,7 @@
+/target/
+/gen/
+/node_modules/
+/release/
+*.local
+.DS_Store
+Thumbs.db
